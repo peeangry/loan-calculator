@@ -52,7 +52,7 @@ label i,.lb i{flex:none;display:grid;place-items:center;width:2.1rem;height:2.1r
 .kind button[aria-pressed=true]{background:#7b3fe4;border-color:#7b3fe4;color:#fff}
 .unit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.6rem}
 .unit button{font-weight:800;font-size:1rem}
-.unit button[aria-pressed=true]{background:#f07b12;border-color:#f07b12;color:#fff}
+.unit button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
 .eq{font-size:.9rem;color:var(--soft);margin:.4rem 0 0;font-weight:600}
 .go{display:block;width:100%;background:var(--coral);border-color:var(--coral);color:#fff;font-size:1.45rem;font-weight:800;min-height:66px;border-radius:1rem;box-shadow:0 6px 0 #a8281a}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 #a8281a}
@@ -119,8 +119,12 @@ footer{text-align:center;font-size:.8rem;color:var(--soft);margin-top:1.5rem}
 
   <div class="card" style="--c:#12a37a">
     <div id="boxN">
-      <label for="n"><i>4</i>จำนวนเดือนที่จะผ่อน</label>
-      <div class="field"><input id="n" inputmode="numeric" autocomplete="off" value="60"><b>เดือน</b></div>
+      <label for="n"><i>4</i>ระยะเวลาที่จะผ่อน</label>
+      <div class="field"><input id="n" inputmode="decimal" autocomplete="off" value="60"><b id="nu">เดือน</b></div>
+      <div class="unit" role="group" aria-label="ระยะเวลาเป็น">
+        <button type="button" data-term="m" aria-pressed="true">เดือน</button>
+        <button type="button" data-term="y" aria-pressed="false">ปี</button>
+      </div>
     </div>
     <div id="boxM" hidden>
       <label for="m"><i>4</i>ผ่อนได้เดือนละ</label>
@@ -184,6 +188,14 @@ showEq();
 
 // toggles
 const press=(sel,attr,val)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val));
+// term unit: months or years; switching empties the box for a fresh number
+let term='m';
+document.querySelectorAll('[data-term]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.term===term)return;
+  term=b.dataset.term;press('[data-term]','term',term);
+  $('nu').textContent=term==='y'?'ปี':'เดือน';
+  $('n').value='';$('res').innerHTML='';$('n').focus();
+});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;press('[data-mode]','mode',mode);$('boxN').hidden=mode!=='pay';$('boxM').hidden=mode==='pay';calc()});
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;press('[data-kind]','kind',kind);calc()});
 
@@ -206,8 +218,8 @@ function calc(){
   if(!(r>=0))return warn('กรุณาใส่ดอกเบี้ยต่อปี (ถ้าไม่มีดอกเบี้ย ใส่ 0)');
   const i=r/1200;
   if(mode==='pay'){
-    const n=Math.round(num($('n').value));
-    if(!(n>0))return warn('กรุณาใส่จำนวนเดือนที่จะผ่อน');
+    const n=Math.round(num($('n').value)*(term==='y'?12:1));
+    if(!(n>0))return warn(term==='y'?'กรุณาใส่จำนวนปีที่จะผ่อน':'กรุณาใส่จำนวนเดือนที่จะผ่อน');
     let M;
     if(kind==='flat')M=(P+P*r/100*n/12)/n;
     else M=i===0?P/n:P*i/(1-Math.pow(1+i,-n));
