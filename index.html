@@ -190,7 +190,7 @@ function show(lead,big,sub,P,total,n,extra){
   $('res').innerHTML=`<p class="lead">${lead}</p><div class="big">${big}</div><p class="sub">${sub}</p>
   <dl><dt>เงินต้น</dt><dd>${baht(P)} บาท</dd><dt>ดอกเบี้ยรวม</dt><dd>${baht(int)} บาท</dd><dt>จ่ายทั้งหมด</dt><dd>${baht(total)} บาท</dd>${extra||''}</dl>
   <div class="bar" aria-hidden="true"><i style="width:${pp}%"></i><i style="width:${100-pp}%"></i></div>
-  <div class="key"><span>เงินต้น ${pp.toFixed(0)}%</span><span>ดอกเบี้ย ${(100-pp).toFixed(0)}%</span></div>`;
+  <div class="key"><span>เงินต้น ${Math.round(pp)}%</span><span>ดอกเบี้ย ${100-Math.round(pp)}%</span></div>`;
 }
 
 function calc(){
