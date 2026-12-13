@@ -157,7 +157,7 @@ setFs(store.get('loan-fs')||22);
 // banks
 $('banks').innerHTML=banks.map(([n,r,c])=>`<button type="button" data-r="${r}" style="--b:${c}" aria-pressed="false">${n}<small>${r}%</small></button>`).join('');
 $('asof').textContent='MRR ข้อมูล ณ '+RATES_AS_OF+' · '+$('asof').textContent;
-$('banks').onclick=e=>{const b=e.target.closest('button');if(b){setUnit('y');$('r').value=b.dataset.r;markBank(b);calc()}};
+$('banks').onclick=e=>{const b=e.target.closest('button');if(b){setUnit('y',true);$('r').value=b.dataset.r;markBank(b);calc()}};
 const markBank=sel=>document.querySelectorAll('#banks button').forEach(b=>b.setAttribute('aria-pressed',b===sel));
 $('r').addEventListener('input',()=>{markBank(null);showEq()});
 // rate unit: per year or per month (banks quote per year; informal loans often per month)
@@ -165,14 +165,21 @@ let unit='y';
 const yearly=()=>{const v=num($('r').value);return unit==='m'?v*12:v};
 const fmtR=v=>+v.toFixed(4)+'';
 function showEq(){const v=num($('r').value);$('eq').textContent=!(v>=0)?'':unit==='m'?`= ${fmtR(v*12)}% ต่อปี`:`= ${fmtR(v/12)}% ต่อเดือน`}
-function setUnit(u){
+function setUnit(u,keep){
   if(u===unit)return;
-  const v=num($('r').value);
-  if(v>=0)$('r').value=u==='m'?+(v/12).toFixed(6)+'':fmtR(v*12);
+  if(!keep)$('r').value='';
   unit=u;$('ru').textContent=u==='m'?'% ต่อเดือน':'% ต่อปี';
   press('[data-unit]','unit',u);markBank(null);showEq();
 }
-document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{setUnit(b.dataset.unit);calc()});
+// switching per year / per month empties the box so a new rate can be typed straight away
+document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{const was=unit;setUnit(b.dataset.unit);if(unit!==was){$('res').innerHTML='';$('r').focus()}});
+// tapping any number box selects what is in it, so typing replaces it
+document.querySelectorAll('.field input').forEach(el=>{
+  let fresh=false;
+  el.addEventListener('focus',()=>{el.select();fresh=true});
+  el.addEventListener('mouseup',e=>{if(fresh){e.preventDefault();fresh=false}});
+  el.addEventListener('input',()=>{fresh=false});
+});
 showEq();
 
 // toggles
